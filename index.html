@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aria2-next Static Feed for OpenWrt</title>
+  <meta name="description" content="Static aria2-next packages and raw binaries for OpenWrt, published from GitHub Actions with per-architecture package metadata.">
+  <meta name="keywords" content="OpenWrt, aria2-next, aria2, static build, ipk, apk, package feed, GitHub Pages">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6cf2'/%3E%3Cpath d='M18 19h28v8H26v6h16v8H26v12h-8z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <noscript>
+    <style>
+      .tab-section { display: block !important; }
+      .tab-buttons, .version-toggle-container { display: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <section class="hero-copy">
+        <p class="eyebrow">OpenWrt Package Feed</p>
+        <h1>aria2-next Static Feed</h1>
+        <p class="lede">
+          Prebuilt static aria2-next packages for OpenWrt with BitTorrent, Metalink 4, JSON-RPC over HTTP/WebSocket, XML-RPC over HTTP,
+          asynchronous DNS, ED2K, HTTPS, SFTP, and native HLS/DASH support.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Fully static binaries</span>
+          <span class="chip">OpenSSL backend</span>
+          <span class="chip">SFTP enabled</span>
+          <span class="chip">UPX on supported targets</span>
+          <span class="chip">GitHub Actions built</span>
+        </div>
+      </section>
+
+      <aside class="hero-card">
+        <div class="mini-stat">
+          <span class="mini-label">Version</span>
+          <!-- version-anchor -->
+          <strong id="version">3.1.3</strong>
+          <!-- end-version-anchor -->
+        </div>
+        <div class="mini-stat">
+          <span class="mini-label">Published</span>
+          <!-- date-anchor -->
+          <strong id="date">2026-12-01 05:36:54 UTC</strong>
+          <!-- end-date-anchor -->
+        </div>
+        <div class="mini-stat">
+          <span class="mini-label">Source</span>
+          <strong><a href="https://github.com/ysway/openwrt-aria2-next" target="_blank" rel="noreferrer">ysway/openwrt-aria2-next</a></strong>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-label">Upstream</span>
+          <strong><a href="https://github.com/AnInsomniacy/aria2-next" target="_blank" rel="noreferrer">AnInsomniacy/aria2-next</a></strong>
+        </div>
+        <button id="toggle-theme" type="button">Dark</button>
+      </aside>
+    </header>
+
+    <section class="quick-grid">
+      <article class="quick-card">
+        <h2>OPKG Feed</h2>
+        <p>OpenWrt 24.10 and older can install directly from the per-architecture feed path.</p>
+      </article>
+      <article class="quick-card">
+        <h2>Standalone APK</h2>
+        <p>OpenWrt 25.12 and newer can install the matching APK file from the Packages tab or the release page.</p>
+      </article>
+      <article class="quick-card">
+        <h2>Verified Releases</h2>
+        <p>Release assets include SHA256SUMS. Each feed directory also carries BUILDINFO and the raw aria2-next binary.</p>
+      </article>
+    </section>
+
+    <nav class="tab-buttons" aria-label="Feed sections" role="tablist">
+      <button id="btn-usage" data-section="usage" type="button" role="tab" aria-controls="usage">Usage</button>
+      <button id="btn-packages" data-section="packages" type="button" role="tab" aria-controls="packages">Packages</button>
+      <button id="btn-notes" data-section="notes" type="button" role="tab" aria-controls="notes">Build Notes</button>
+    </nav>
+
+    <main>
+      <section id="usage" class="tab-section" role="tabpanel" aria-labelledby="btn-usage">
+        <section class="notice">
+          <h2>What this feed publishes</h2>
+          <p>
+            Each target directory can contain a raw <code>aria2-next</code> binary, <code>BUILDINFO</code>,
+            an <code>.ipk</code> package for OPKG-based OpenWrt, and an <code>.apk</code> package for APK-based OpenWrt.
+          </p>
+          <p>
+            OPKG feed metadata is generated on this site today. APK files are published as standalone packages, not as a signed APK repository index.
+          </p>
+        </section>
+
+        <section class="part">
+          <h2>Quick install</h2>
+          <p>The installer detects OPKG versus APK and selects the latest asset for your package architecture.</p>
+          <pre>wget -O- https://raw.githubusercontent.com/ysway/openwrt-aria2-next/master/setup.sh | sh</pre>
+          <p class="note">Download <code>setup.sh</code> first if you prefer to inspect it before running it.</p>
+        </section>
+
+        <div class="version-toggle-container">
+          <span>Select your OpenWrt version:</span>
+          <div class="version-buttons">
+            <button class="v-btn" data-version="v24" type="button">OpenWrt 24.10 or older (OPKG feed)</button>
+            <button class="v-btn" data-version="v25" type="button">OpenWrt 25.12 or newer (APK package)</button>
+          </div>
+        </div>
+
+        <section id="v24usage">
+          <h2>Repository setup for OPKG</h2>
+          <section class="part">
+            <p>1. Detect the architecture that OpenWrt uses for package feeds:</p>
+            <pre>opkg print-architecture | awk 'NF==3 && $3~/^[0-9]+$/ {print $2}' | tail -1</pre>
+
+            <p>2. Add the matching aria2-next feed to your custom feeds file:</p>
+            <pre>echo "src/gz aria2-next-static https://ysway.github.io/openwrt-aria2-next/$(opkg print-architecture | awk 'NF==3 && $3~/^[0-9]+$/ {print $2}' | tail -1)" >> /etc/opkg/customfeeds.conf</pre>
+
+            <p>3. Refresh package indexes and install:</p>
+            <pre>opkg update
+opkg install aria2-next-static</pre>
+          </section>
+        </section>
+
+        <section id="v25usage" style="display: none;">
+          <h2>Standalone APK install</h2>
+          <section class="part">
+            <p>1. Detect the architecture that APK uses:</p>
+            <pre>cat /etc/apk/arch</pre>
+
+            <p>2. Open the matching architecture block in the Packages tab and copy the direct link to the published <code>.apk</code> file.</p>
+
+            <p>3. Download and install it locally:</p>
+            <pre>wget -O /tmp/aria2-next-static.apk &lt;download-url-from-packages-tab&gt;
+apk add --allow-untrusted /tmp/aria2-next-static.apk</pre>
+
+            <p class="note">The <code>--allow-untrusted</code> flag is intentional here because this site publishes the package file itself rather than a signed APK repository.</p>
+          </section>
+        </section>
+
+        <h2>Enable the service</h2>
+        <section class="part">
+          <p>The package ships with <code>/etc/init.d/aria2-next</code> and <code>/etc/config/aria2-next</code>.</p>
+          <p>
+            Its UCI layout follows the OpenWrt project's <code>aria2</code> package, so existing
+            OpenWrt-style settings and multi-instance <code>config aria2</code> sections can be reused after copying them to <code>/etc/config/aria2-next</code>.
+          </p>
+          <pre>mkdir -p /mnt/data/downloads
+chown aria2:aria2 /mnt/data/downloads
+uci set aria2-next.main.enabled='1'
+uci set aria2-next.main.dir='/mnt/data/downloads'
+uci set aria2-next.main.rpc_auth_method='token'
+uci set aria2-next.main.rpc_secret='replace-with-a-long-random-secret'
+uci commit aria2-next
+service aria2-next enable
+service aria2-next start</pre>
+        </section>
+
+        <section class="tips">
+          <h2>Default runtime behavior</h2>
+          <ul>
+            <li>RPC listens on port <code>6800</code>.</li>
+            <li>Downloads go to <code>/mnt/sda1/aria2-next</code> by default.</li>
+            <li>Rendered configs, sessions, and per-instance engine state live under <code>/var/etc/aria2-next</code>, which is normally volatile on OpenWrt.</li>
+            <li>BitTorrent Local Peer Discovery and DHT are enabled by default.</li>
+          </ul>
+        </section>
+
+        <section class="part">
+          <h2>Upgrading to version 3</h2>
+          <p>
+            Version 3 keeps the package paths, aria2-style configuration/session files, and version 2.8 engine state layouts.
+            Stop the service and back up UCI plus the complete configured <code>config_dir</code> before upgrading.
+            Use a writable persistent <code>config_dir</code> for recovery after device reboots; copy existing sessions and
+            <code>state.&lt;instance&gt;</code> directories before moving it. Original aria2 <code>.aria2</code> files are not imported.
+          </p>
+          <p>
+            JSON-RPC over HTTP/WebSocket and XML-RPC over HTTP at <code>/rpc</code> share token authentication;
+            XML-RPC was restored in 3.0.2. JSONP, Metalink 3, and built-in RPC TLS remain unavailable.
+            The service rejects old RPC TLS settings, including bare flags in <code>extra_settings</code>.
+            Use a TLS reverse proxy for encrypted remote RPC and retain the RPC token secret.
+          </p>
+          <p>
+            Set <code>state_save_interval</code> to at least <code>1</code> second; the old
+            <code>auto_save_interval=0</code> is invalid. The service accepts
+            <code>bt_detach_seed_only</code> as an alias for <code>detach_share_only</code> and
+            <code>peer_id_prefix</code> as an alias for <code>bt_peer_id_prefix</code>.
+            See the <a href="https://github.com/ysway/openwrt-aria2-next#configuration" target="_blank" rel="noreferrer">configuration guide</a> for storage and router tuning examples.
+          </p>
+          <p>
+            Version 3.0.4 restores <code>thunder://</code> links and adds <code>aria2.moveDownload</code>
+            for moving unfinished downloads. Optional <code>incomplete-suffix</code>,
+            <code>auto-file-renaming-style</code>, and <code>download-result</code> settings can use
+            <code>extra_settings</code>; the package retains their upstream defaults.
+          </p>
+        </section>
+      </section>
+
+      <section id="packages" class="tab-section" role="tabpanel" aria-labelledby="btn-packages" style="display: none;">
+        <section class="important">
+          <p>Pick the files that match your device architecture.</p>
+          <p>Use <code>.ipk</code> for OpenWrt 24.10 and older. Use <code>.apk</code> for OpenWrt 25.12 and newer.</p>
+          <p>The raw <code>aria2-next</code> binary and <code>BUILDINFO</code> file are published alongside the packages for manual deployment and verification.</p>
+        </section>
+
+        <label class="filter-control" for="architecture-filter">
+          <span>Filter architectures</span>
+          <input id="architecture-filter" type="search" inputmode="search" placeholder="Try x86_64, aarch64, mips…" autocomplete="off">
+        </label>
+        <p id="architecture-empty" class="notice filter-empty" hidden>No matching architecture is published in this feed.</p>
+
+        <!-- arch-section-anchor -->
+<details class="arch-section" data-architecture="aarch64_cortex-a53">
+    <summary>aarch64_cortex-a53</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="aarch64_cortex-a53/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">727719b8b0d5fd6e8327cb8e5a969dadbe8c35849ddae5b4835712c39464b93c</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a53/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0437f522e3c52e4ae1458221606be717fa0a68c12c526fe5482bd114d00d723d</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a53/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">6a4d9f1c7cba17da3a9b364cb16ea061516e6c7e4c627bacc37d1645ad984507</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a53/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">b9beb9ff6bd1ad45aab742911f225e6557e014b839f8d7ab6ed0d955eaf52bfd</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a53/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">393eeea736e037822c7025df6f044dcd04fb873329d6de93ec9ade6cd0466e83</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a53/aria2-next-static_3.1.3-1_aarch64_cortex-a53.ipk">aria2-next-static_3.1.3-1_aarch64_cortex-a53.ipk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">95d5dd4a0db03bd2ed9622587ee7de98ca3aed63740129a78e765eefaf2f30f2</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="aarch64_cortex-a72">
+    <summary>aarch64_cortex-a72</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="aarch64_cortex-a72/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">43c3382c3fee82f6f7a74769e3ca5bcabe408999433607f5e00462686a6b756c</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a72/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">4d2359461edf778e78f211d937e765998f4ab21ec74c5c3a449cbc504997a0e4</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a72/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">554d2dbbbfbedfa249176dce01aa5b8f0252fd7e47b205898e06a75b742afbe4</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a72/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">369bc185506452db663f30758a558829f6a39173c5d660cf8a8b9ca2f8e64690</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a72/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">23335a059d9ce8832c8fa8f91b42fb33f94f8ec1ed339a231c3ccabfb9c5fdf8</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a72/aria2-next-static_3.1.3-1_aarch64_cortex-a72.ipk">aria2-next-static_3.1.3-1_aarch64_cortex-a72.ipk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">1e578bfcb20549a072a7c99217486b10d5fb156feedce5d1ce5bef3dc2b5f505</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="aarch64_cortex-a76">
+    <summary>aarch64_cortex-a76</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="aarch64_cortex-a76/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">77f5fd2f341b9c5878c05258e9e1f885a140c612551683373755afc01a2a5497</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a76/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">3f7312ec06c708961c409bfcf45512231b63704d0196c75547a3e7b8d373ff8c</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a76/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">deaa1688f7c3cfbd0866024be1215f094a2aca7a53c26f11aad39807f9578ba2</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a76/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">369bc185506452db663f30758a558829f6a39173c5d660cf8a8b9ca2f8e64690</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a76/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">c2a6519b25ae7192ede36b35050a04a0091c550978e9376fd71fba083d74dbda</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_cortex-a76/aria2-next-static_3.1.3-1_aarch64_cortex-a76.ipk">aria2-next-static_3.1.3-1_aarch64_cortex-a76.ipk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">d0ebec19bb58d59ad6f5fcab4f1807f9dd4dfd7b675a11ec82c80d32aaf54b2e</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="aarch64_generic">
+    <summary>aarch64_generic</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="aarch64_generic/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">ac4e0ae1b6987d0dfb0c5b5f33ff12bdccd3b0fee3c82e54d29fcf2bf719c731</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_generic/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">8d6be19254fcb59f896d687c47eacd01461dd5f033c6c57f7092483b1a771ab5</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_generic/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">7c0913363e34c9101d1108fd7c1c0d66be43b228f988d849e27c8a8d48b7614d</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_generic/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">8b513d94fd03d0697190efaa9d7b17fd4737c76fd914d6353db425daa59719b3</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_generic/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">57b8ff3cbc408cb2001bdbf5b3c9022300fdea2cc7d3e5db8b9a76e350140034</td>
+            </tr>
+            <tr>
+                <td><a href="aarch64_generic/aria2-next-static_3.1.3-1_aarch64_generic.ipk">aria2-next-static_3.1.3-1_aarch64_generic.ipk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">c48bcc39dc8e12389165d18382dbe0fcedcc7ee1d7fadadfc6f7e72ca6f696b8</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_arm1176jzf-s_vfp">
+    <summary>arm_arm1176jzf-s_vfp</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_arm1176jzf-s_vfp/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">751ab5adc82997790c820b752f38d426f1434ec4b0dde209935b29a6bcb281f4</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm1176jzf-s_vfp/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">406ffca23d4366d1d1fed99f4144ede8e8e7db5c438305afbd1aee0310ad01d7</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm1176jzf-s_vfp/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a1c75c51d3413183f463a40402063a0821f7d7d13f1f0f120e6044224d336701</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm1176jzf-s_vfp/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">78292d1d249715bfa234298a30f35749852a113170c78b73a2717bf602a802b6</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm1176jzf-s_vfp/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">3d29dce56709e9f629b96c934b8f6e6cb3edb881ec3b8b7c82fd3191fdacdecf</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm1176jzf-s_vfp/aria2-next-static_3.1.3-1_arm_arm1176jzf-s_vfp.ipk">aria2-next-static_3.1.3-1_arm_arm1176jzf-s_vfp.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">002ebf6f3c73d5c2fe445987515f765f13a943d835207ac8573602ec34b34859</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_arm926ej-s">
+    <summary>arm_arm926ej-s</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_arm926ej-s/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0ef88dc79801e0388fea3efb27d26787a9e986e0ee040fdf61fb39b34da38d1b</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm926ej-s/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">e0f511b0694ab82e98c7f7004ad3518c261928326a71b80a311ac06157d56c4d</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm926ej-s/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">2ddc667ceca9a9a6f255589739ef23b896c54f7ac1d068263959e68ed9c89709</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm926ej-s/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">7f64eb76fdec00deded18a68d2b95f2531c7938fa3847e688462bc29fc7fa076</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm926ej-s/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">c0545542ac18fd3a4d5ab711b19a9e65509b22f2fdc1b5cef3ecd2dc1fc5f83d</td>
+            </tr>
+            <tr>
+                <td><a href="arm_arm926ej-s/aria2-next-static_3.1.3-1_arm_arm926ej-s.ipk">aria2-next-static_3.1.3-1_arm_arm926ej-s.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">50b834cd7c9718cd5cfc73df9445ace47601b9853ad7b613f23baec68496e8df</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a15_neon-vfpv4">
+    <summary>arm_cortex-a15_neon-vfpv4</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a15_neon-vfpv4/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a2f81d35f920ca7089607628aafc72e200dd8cdb16ede44047902c5fb2be207b</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a15_neon-vfpv4/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">2b86fe92e0b17cb94880c05b9f23bdc3b95746bfab93dcfa975d8c83ac112188</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a15_neon-vfpv4/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">b57a11e957285afbf7e21983ed2a24f0447778c22bac361c9ed94598a580d685</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a15_neon-vfpv4/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">c7ae735694cf19130f9ace2f27ce725c404f78f033d856f2f9a1c04719b9e4e2</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a15_neon-vfpv4/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">d9ca17abd99c9ae5d98fd9fdf3c88e6f5a26940b9cc951451abad8204a1a88e4</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a15_neon-vfpv4/aria2-next-static_3.1.3-1_arm_cortex-a15_neon-vfpv4.ipk">aria2-next-static_3.1.3-1_arm_cortex-a15_neon-vfpv4.ipk</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">0293dd983a21258ecca7c6597c237c9ce86d62aa3c1dd4b18a664b2012a34c58</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a5_vfpv4">
+    <summary>arm_cortex-a5_vfpv4</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a5_vfpv4/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">7c846b406eaff0ab94cb3182496afeaeee525c3b9a11494e6e05bef91a842222</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a5_vfpv4/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">aa3def5ef6421a96d25be659ac94ca69fd5472e8ed44ee9bd8dbc03d60bf1ca0</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a5_vfpv4/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">227c6b93c04f1ceccdc715c42bf6c9364fefc9240b4417c33dea1d0fcc934ba5</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a5_vfpv4/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">6f4f20ac9c46e012e04c085d002f18eb16f734abb24b3c5597352562ef14795f</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a5_vfpv4/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">b9e7fb92ddae1485b77a8b343fbef1cfdbc86a64f7a725f60eff67c8815cc448</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a5_vfpv4/aria2-next-static_3.1.3-1_arm_cortex-a5_vfpv4.ipk">aria2-next-static_3.1.3-1_arm_cortex-a5_vfpv4.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">108f2fcc06fc426d4c6efa68acc388a21eed354fa3524179ecf8ad71b8978d15</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a7">
+    <summary>arm_cortex-a7</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a7/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">89680cf33c2b5fea0e2f88a9b939d136b8b8fb6b377e2a6a6b18dc065d830c5b</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">df9065680a8fade3c0f071253cbb857bacc784ec2a9d700aa87476328f7c744b</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">fff856f44782e59f0a04c942468e8f62ead8b1010957095e910c8e329a606d8e</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">4d318e871ab23f506358df9c856b9abe451068c13d2b53c14b3b85d688c9c49e</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">5c3edd1e6e4bae16f90c217e9b262f66edfbba8c836a51299992d77a7f175ca1</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7/aria2-next-static_3.1.3-1_arm_cortex-a7.ipk">aria2-next-static_3.1.3-1_arm_cortex-a7.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">3bdb831ac2c9d8cd0cfc7d4ec60de51b5494926074530a9d0d04124ee139672e</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a7_neon-vfpv4">
+    <summary>arm_cortex-a7_neon-vfpv4</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a7_neon-vfpv4/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">b9f7a253770d3e9898c1d3eae84ea355aa077a30163d7b0e1ecc11bd9bbeb363</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_neon-vfpv4/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">c3afca5a628730b4e23cc889c777c9e3331bcb6bb12a15d3d5477e6587d2a1a1</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_neon-vfpv4/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">960b7117d3a5ffdf5dc328631782041aac3dd43922d55ac7ba81d77371420343</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_neon-vfpv4/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">b2d2ca1d4b50b5e85b058684bacb620fa82ce9729598368e7885d80e87c92bcc</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_neon-vfpv4/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">a375ecbe82d060955ae298573b62edda397fba34f3c2561e28cb274be0770ae9</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_neon-vfpv4/aria2-next-static_3.1.3-1_arm_cortex-a7_neon-vfpv4.ipk">aria2-next-static_3.1.3-1_arm_cortex-a7_neon-vfpv4.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">aa1adb3366b15c89bbb8c9d44eba153ea6a035f757ff41d51de59d2b2185f72b</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a7_vfpv4">
+    <summary>arm_cortex-a7_vfpv4</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a7_vfpv4/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0c77962ab3e98716eb0c94d9fefe14691ff9d79a96a671f082e938d1c9216430</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_vfpv4/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">84ae5ed96f2b080119e2f1ea67aadc2bca1e1b93461df3edb6059cd120c43948</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_vfpv4/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">5c56196d0e7c3de3609c8203ab8c320efc222e83a032039bfe09e036e86aeca6</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_vfpv4/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">96a58045c6c902dce6263aba2bf56e5cd19aaa34bee2f94dde6fcdcd25612aa9</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_vfpv4/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">2a969ee7e025cec6fa52fa3951b7eff91b180eb9452fce68bf549b83ebad52c8</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a7_vfpv4/aria2-next-static_3.1.3-1_arm_cortex-a7_vfpv4.ipk">aria2-next-static_3.1.3-1_arm_cortex-a7_vfpv4.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">16147dd160656b3d22aa834f8debbd54b727ebee9c2d1d6110723d415b7bfb75</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a8_vfpv3">
+    <summary>arm_cortex-a8_vfpv3</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a8_vfpv3/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">97fae4a9c128c7a56ec0dabf259570da595785a915d2aaa4d7a6dd24ca0d1c6e</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a8_vfpv3/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">06571505dc645ab3326ad680ad5f266a140d8d884a128420f74cb166b6de4eb3</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a8_vfpv3/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">3f75e91911f2abc303f0135897e9a34b44db8415e8e35038459749569b8b6b08</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a8_vfpv3/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">1e2080f8d89f477d8b8b80e6d92910a27f0bd78b1eb131a2c616c47ed98db6ac</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a8_vfpv3/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">18190bc064bf21c4d275163461d65aca0c15e34a7fd9c5cd0ac3a600ee7ec2fb</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a8_vfpv3/aria2-next-static_3.1.3-1_arm_cortex-a8_vfpv3.ipk">aria2-next-static_3.1.3-1_arm_cortex-a8_vfpv3.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">8f3b75182b3d423c9acade6b25820dd2d163f91d3d1329707154cb0c7cbf8cc2</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a9">
+    <summary>arm_cortex-a9</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a9/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">c4f3c4dee446669f06e68de42324d73311125a66b85bb8932552fe76bb547b5c</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">966aec8d5a5aac33c1852c318cee130e8c253fed6bea213b144c1f4022dae6bd</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">c5c247b9fc48ffdc0efcca578feef18abc72a1bc464e2582f18dc489a6e762f8</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">f2b4084c4db4779ca8b8094430d1934c383e23e25700e385fcdc13b5912bb62e</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">1693fde547086e903087f0f858ea119241a530c835ad9630ad69f0827f2a7c2a</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9/aria2-next-static_3.1.3-1_arm_cortex-a9.ipk">aria2-next-static_3.1.3-1_arm_cortex-a9.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">e3168a072c6c3e9c77f891da6fe577101a8ccfaf8c418c1a7832e761413b4933</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a9_neon">
+    <summary>arm_cortex-a9_neon</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a9_neon/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">9fea78f0b32b618c56cdaa5c208392752a65726be60b7c1285fe83a4d2958517</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_neon/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">7d580facca8d01052d07dcacbe930fe13a1f0d20ef1630abb054e4b9c9321760</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_neon/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">04ea702ba8dbc0b6eecc915067819cad5fe077a21d6f0d89e404942f01f73455</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_neon/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">2505afcd93ee94f11d29436bd012174ac3983cbbda78e56bd5c47d4f774642db</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_neon/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">bbd07a714b6efd21c57951ad5e7f9c0364e403ced4cc395337ffd49e481bb905</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_neon/aria2-next-static_3.1.3-1_arm_cortex-a9_neon.ipk">aria2-next-static_3.1.3-1_arm_cortex-a9_neon.ipk</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">4725888e9e5496da683422fbdb373756ec75e6c83ac208b6a5e051d3639362cf</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_cortex-a9_vfpv3-d16">
+    <summary>arm_cortex-a9_vfpv3-d16</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_cortex-a9_vfpv3-d16/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">c8bae8013ee6a02bd5e596127dad82009ee1e853a71f822bb54449356dd29f09</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_vfpv3-d16/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0aaaa3e864148911e11617b104454989e13a1d5e1a69924e56f70cceddec8c0c</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_vfpv3-d16/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">42e6d87de8060a60a212d8eb67c93aab0ba168620d4001c4c2c51768a4beccd2</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_vfpv3-d16/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">03ea6b53f0d166739ac1d352478f423c86e56d5f4131b1fc496c4cb00b42290d</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_vfpv3-d16/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">906ed388b2f87bee67421fe37484836ac8c5fbeda38bfc9f69be80642b7ea3a4</td>
+            </tr>
+            <tr>
+                <td><a href="arm_cortex-a9_vfpv3-d16/aria2-next-static_3.1.3-1_arm_cortex-a9_vfpv3-d16.ipk">aria2-next-static_3.1.3-1_arm_cortex-a9_vfpv3-d16.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">d846cce99ff906e16f425406ddb2369711a64b6cc3412e30011c4a814c9f1354</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_fa526">
+    <summary>arm_fa526</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_fa526/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">d4ce38d231e515d67483e05e82fde895b22486afba43e74d2b78a8c428d9cda2</td>
+            </tr>
+            <tr>
+                <td><a href="arm_fa526/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">ba01c7529e7ae0be35142e50630d45fec60da829d37a314c17a1d5ebf0b2e258</td>
+            </tr>
+            <tr>
+                <td><a href="arm_fa526/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">ac389d0de5bc3267d164d21278fba118d5b3653b603fcccb48c2f616d311e87f</td>
+            </tr>
+            <tr>
+                <td><a href="arm_fa526/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">d3cf016b4b3df69f8884fa6a78a4596bfecef8f8c87974eb52086bc930c316af</td>
+            </tr>
+            <tr>
+                <td><a href="arm_fa526/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">3f37de30d9a4f8b0655ac7d16d668b4b73bc7877ee600815759929affaca3a1f</td>
+            </tr>
+            <tr>
+                <td><a href="arm_fa526/aria2-next-static_3.1.3-1_arm_fa526.ipk">aria2-next-static_3.1.3-1_arm_fa526.ipk</a></td>
+                <td class="size-cell">4.6M</td>
+                <td class="sha256-cell">1a734ffad3aa93d76ea505455bd4b42006d38a66a33ad0e4e790b9cbfbb5f9c6</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="arm_xscale">
+    <summary>arm_xscale</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="arm_xscale/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">e66a52ba0bb4c5d071bfbea66710100a74d92d9560792d50a05b57c6c794b94b</td>
+            </tr>
+            <tr>
+                <td><a href="arm_xscale/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">139fc9f7712a3b42cd10eec08aa8d0ce649e4dff462d682b34ee917cf95109ad</td>
+            </tr>
+            <tr>
+                <td><a href="arm_xscale/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">6b818bd1f13f243d1234166f3286efaeca3b95013df83444a5fa800ddf897f38</td>
+            </tr>
+            <tr>
+                <td><a href="arm_xscale/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">12715e5ba21f29ad94436db08df3c47182d4dcae99df444ad62ce6f8c9b9f00d</td>
+            </tr>
+            <tr>
+                <td><a href="arm_xscale/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">23287c7e95b340eb8350fa56e3f270ea5c09a8c4d076ab855c2be726f28dbb74</td>
+            </tr>
+            <tr>
+                <td><a href="arm_xscale/aria2-next-static_3.1.3-1_arm_xscale.ipk">aria2-next-static_3.1.3-1_arm_xscale.ipk</a></td>
+                <td class="size-cell">4.5M</td>
+                <td class="sha256-cell">12c7315dfc7c622329992b32e93283308e28f2aa28d8977b7e6904b50636becf</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="i386_pentium-mmx">
+    <summary>i386_pentium-mmx</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="i386_pentium-mmx/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">cf0fe7a212f23aa1650e137d0c371aa4300f3b2e8ff5ee89756d58211d98a192</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium-mmx/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">1fd8d7a801a201b2473bf0ea6404e8bae27e0ed9a69ee1a03afc6e87f1ad6af8</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium-mmx/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">33ed8fc9ce0340f1e83d9c2938cc4031e84478b8b17dab9ff890914a6f83a86a</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium-mmx/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.5M</td>
+                <td class="sha256-cell">efde89af6695ac17863d50e93584f9a15bdca8257722c247336cb1c2a4524628</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium-mmx/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.5M</td>
+                <td class="sha256-cell">062318ab3476f6fbcdf5c461d61918ae1ba5d2a2d26de12849fe643f502d803f</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium-mmx/aria2-next-static_3.1.3-1_i386_pentium-mmx.ipk">aria2-next-static_3.1.3-1_i386_pentium-mmx.ipk</a></td>
+                <td class="size-cell">5.5M</td>
+                <td class="sha256-cell">e4f96068d9a9bfd67c213f64b45eb9ff966658271bdc376c9b88946728588c34</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="i386_pentium4">
+    <summary>i386_pentium4</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="i386_pentium4/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">8227b3e7238b899811bc872808730c4b26dc856dc56a26b929610e51eac83aa0</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium4/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">df7733a89183c432b979ac511bdc5011c9780b65a28218c5bf40d9b9803cc607</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium4/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">8098f40672eca595f4355e88214327578d942d3fc233fac479707340fd1b22df</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium4/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.5M</td>
+                <td class="sha256-cell">635486542a6a4a7e724594baeb7ff8acfaf21ef436a168b20ff04c4f241a6d2a</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium4/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.5M</td>
+                <td class="sha256-cell">e208b478ec92684cd47f3367d6c2426dd760bc38935c53f38be990ffb5d21719</td>
+            </tr>
+            <tr>
+                <td><a href="i386_pentium4/aria2-next-static_3.1.3-1_i386_pentium4.ipk">aria2-next-static_3.1.3-1_i386_pentium4.ipk</a></td>
+                <td class="size-cell">5.5M</td>
+                <td class="sha256-cell">8f933d0f3ffc3707bc98338d067d3c4b70484305bf975e8b51620321edb1b0c3</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="loongarch64_generic">
+    <summary>loongarch64_generic</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="loongarch64_generic/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">f5a40f2bdb4a09f93e28fc9c526c314b9ce08bb41f866b82203a41845d8a6242</td>
+            </tr>
+            <tr>
+                <td><a href="loongarch64_generic/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">f5f0af29e6ee2b2b7ec056a7aed48510fbcf661741695a62778d0750d9992c37</td>
+            </tr>
+            <tr>
+                <td><a href="loongarch64_generic/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">49fa23faa0eb9d01b5ad7595b0a9671fd165fd12a4ce9c6d780d71ce01cafb1a</td>
+            </tr>
+            <tr>
+                <td><a href="loongarch64_generic/aria2-next">aria2-next</a></td>
+                <td class="size-cell">16M</td>
+                <td class="sha256-cell">27f9c8e576b82a877a8c7f439c25c0a78fe4eb0d068f1bbe5c84e360af91791a</td>
+            </tr>
+            <tr>
+                <td><a href="loongarch64_generic/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">7.2M</td>
+                <td class="sha256-cell">948ef136c91805a678eb9a5a7d27f801471845d5f546f2a2e0eec453ab05fd31</td>
+            </tr>
+            <tr>
+                <td><a href="loongarch64_generic/aria2-next-static_3.1.3-1_loongarch64_generic.ipk">aria2-next-static_3.1.3-1_loongarch64_generic.ipk</a></td>
+                <td class="size-cell">7.2M</td>
+                <td class="sha256-cell">98590d1d820f45cf09f063548fa5944f6a11a13480d97f8a88d29e494894e80d</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mips64_mips64r2">
+    <summary>mips64_mips64r2</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mips64_mips64r2/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">6a3292ec73bd263f0902f2fc3fd14548816dae8424121f84fcfa269db16b6f10</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_mips64r2/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">f8f373c7c989a49545ce4ada34c3b1f7779ba31dbecb8e535b5847d66e736006</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_mips64r2/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">3cacb7e30566e9ac3340b9acced228f14177242f8f10c605b4af30607b55d5dd</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_mips64r2/aria2-next">aria2-next</a></td>
+                <td class="size-cell">18M</td>
+                <td class="sha256-cell">764bd6871847dc6ee380ebd2c75dc5f043a835ac384ed0bbf45a0e8998d409a2</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_mips64r2/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">75d7d8202b7a7449bfeaa0832c2ed0d4641f85268dbc5cfc544d662c8c1b039f</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_mips64r2/aria2-next-static_3.1.3-1_mips64_mips64r2.ipk">aria2-next-static_3.1.3-1_mips64_mips64r2.ipk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">506886e0a5d34936226e935b77e58129b948f658f3052b661dc65feab27047c8</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mips64_octeonplus">
+    <summary>mips64_octeonplus</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mips64_octeonplus/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">27f50f5ef60dfd3d3826296746468ef71fd243b050d3aab5f63b112202fd4c04</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_octeonplus/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">d73b18060452c82dc6f0a82a4f31414fa0d7001b12d5177da963ceed04252383</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_octeonplus/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">2bdc95d3e3cc4761cf2584bfc1680d2e71f86af3cee9baefbb0dd963f5c02232</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_octeonplus/aria2-next">aria2-next</a></td>
+                <td class="size-cell">18M</td>
+                <td class="sha256-cell">58b064eeca2c733f3ccf9024eb268d52e12112e38e49b4da77b6a11b2c70a1cb</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_octeonplus/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">16e15a694d9409d330e2264f24a2ec56e84911b84238273516dd7a5e1ff3b0b3</td>
+            </tr>
+            <tr>
+                <td><a href="mips64_octeonplus/aria2-next-static_3.1.3-1_mips64_octeonplus.ipk">aria2-next-static_3.1.3-1_mips64_octeonplus.ipk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">6c635a38b89eba601a6bb0fcfd1152e5c9ceecf616577940a9dee067867f4602</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mips64el_mips64r2">
+    <summary>mips64el_mips64r2</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mips64el_mips64r2/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">c91cb702882d7fca4691357dc26762176412a502693c275bb11559ff9a1e7a28</td>
+            </tr>
+            <tr>
+                <td><a href="mips64el_mips64r2/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">8649e918bb7447af7c70f8e95f30198c43fe6e3459cff2aca86817c4e05ae148</td>
+            </tr>
+            <tr>
+                <td><a href="mips64el_mips64r2/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">8ca8211fd6c2174716de8baf23057fc94a3da28d3ee22a47334ec470a3830c1f</td>
+            </tr>
+            <tr>
+                <td><a href="mips64el_mips64r2/aria2-next">aria2-next</a></td>
+                <td class="size-cell">18M</td>
+                <td class="sha256-cell">847b4b25441415f0a8d755f37875e1f779afe10c89f1437d4ba7386a2b904b2e</td>
+            </tr>
+            <tr>
+                <td><a href="mips64el_mips64r2/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">4f250d1e6164fa5157a89b724aa4e92715eb97023d53e2ddb499dae59eb8f9cb</td>
+            </tr>
+            <tr>
+                <td><a href="mips64el_mips64r2/aria2-next-static_3.1.3-1_mips64el_mips64r2.ipk">aria2-next-static_3.1.3-1_mips64el_mips64r2.ipk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">223fdc7b270f603342c3110eed071cb4f1814f148ccd11bc66f3730c11aab617</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mips_24kc">
+    <summary>mips_24kc</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mips_24kc/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">7089c74ff540ed79834b80fddc1bd4c934ac1033fa93a83e6d94197d453e6e99</td>
+            </tr>
+            <tr>
+                <td><a href="mips_24kc/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a03484cb030636905b379c076ecbec8c737e0b1d97999e34cbeb133ceeaabd5c</td>
+            </tr>
+            <tr>
+                <td><a href="mips_24kc/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">078311591d433d49f18bf6b38de6a6393d365ce775c926c9df9156e86922d2c9</td>
+            </tr>
+            <tr>
+                <td><a href="mips_24kc/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.9M</td>
+                <td class="sha256-cell">bd3f9cc9cb75fb1ba1e28c40d65edec39bf6bdf528ae7ae961b82f0fabe95162</td>
+            </tr>
+            <tr>
+                <td><a href="mips_24kc/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">4.9M</td>
+                <td class="sha256-cell">c87e9cb4d762091c681ec80496180e39ec72daa750c5f2138aee82aad7b3da1d</td>
+            </tr>
+            <tr>
+                <td><a href="mips_24kc/aria2-next-static_3.1.3-1_mips_24kc.ipk">aria2-next-static_3.1.3-1_mips_24kc.ipk</a></td>
+                <td class="size-cell">4.9M</td>
+                <td class="sha256-cell">e6ea20711da7a9e8ed64772f72f9a6551d90b2d25b03e3ddd20b509a1c8cbd55</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mips_mips32">
+    <summary>mips_mips32</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mips_mips32/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">f91eb5327d5606ec604bcedd5c343d6a67f8d6701fc73e27c77dc87ec2d5e73b</td>
+            </tr>
+            <tr>
+                <td><a href="mips_mips32/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0226c2bb46181caf77bb9cb960a12fcd73ac51ee41d7785d1609821076166d70</td>
+            </tr>
+            <tr>
+                <td><a href="mips_mips32/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">73367658da5068dc6b5023b1c1d79df2f089f5d04cb27a119aef97adc48fffe0</td>
+            </tr>
+            <tr>
+                <td><a href="mips_mips32/aria2-next">aria2-next</a></td>
+                <td class="size-cell">4.9M</td>
+                <td class="sha256-cell">53ab013a5959a505d500bab4b4aeb569ad9786997aa3ee551ec282ae115c1cc1</td>
+            </tr>
+            <tr>
+                <td><a href="mips_mips32/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">c9d4e71b5ead3922c82bf1a11dc8d896ffcf3bc9a67cf5ed73483ec1d330052a</td>
+            </tr>
+            <tr>
+                <td><a href="mips_mips32/aria2-next-static_3.1.3-1_mips_mips32.ipk">aria2-next-static_3.1.3-1_mips_mips32.ipk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">3487ef0a7ef98b2c06b31f5d334e7e0131014aeef5e80ae951dfa42df4dd2258</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mipsel_24kc">
+    <summary>mipsel_24kc</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mipsel_24kc/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a9c6786ce85ab397a177ee4bd71041ad6fccaefad42bf3a7d97e679b32846e43</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">615c42129dca673a1db990694bfe3a8d746cb8a1f2cab086f4548ef241fabcf2</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">f8478d81dadb4716eaf01e59b802ae478718adbb23df317e1ebe659045da5801</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">907796c6404300e232119619e9956fc34af48a43dc341911c7a2480b0019c892</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">fd47950bf73919d2b5a1447617351b2cce339c7764a437c95bb2428f3af23e1d</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc/aria2-next-static_3.1.3-1_mipsel_24kc.ipk">aria2-next-static_3.1.3-1_mipsel_24kc.ipk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">c87d5e832d2dcee99f2f2a81a06c8973b4e2ace985e69854c9488ddfb1a0029a</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mipsel_24kc_24kf">
+    <summary>mipsel_24kc_24kf</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mipsel_24kc_24kf/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">2a5e18d80643e9c2d0943a1b48616d71a095279d36ca6b5956a7b175bd11b852</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc_24kf/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0cb3c1d088246be95498f199682af5ab83bfd1c1a60f2457b50760dfb9eebb98</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc_24kf/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">0dd0f68815ad305e04719e417c87254fbe1a7c490034036fd5aae929f47d113c</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc_24kf/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">920014c25b91ba7bdffc5a9365f45d4e2fe6dcdf313978d73a138f1f6113b8f7</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc_24kf/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">849704353269ebe65a1bcd5dfc500558e331acb5095fbc06a6dd6cc8c33a20ee</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_24kc_24kf/aria2-next-static_3.1.3-1_mipsel_24kc_24kf.ipk">aria2-next-static_3.1.3-1_mipsel_24kc_24kf.ipk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">3aca22e7bd6f206540d11c5b83344fa98af578a9f8ec99082aeea45b2ac06e7f</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mipsel_74kc">
+    <summary>mipsel_74kc</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mipsel_74kc/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">aa961a035bee0693f36026b5e6044599032d72a432deab9eaa4c565a2ac17205</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_74kc/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">b4fa7d4a2434126dc3bc6d59cc205f7e7bd7aeb1fab67a01ae4901f2b4b588c6</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_74kc/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">ddf2bb22e4bd1e18d4a661489fd84a59fe2cdba73306303809b1d0aee06438b6</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_74kc/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">48536c89fd5384bca09aeba93950ec04a03ee14946cd55a4d354eae2922feb54</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_74kc/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">9b3df1fa73231f56b585198a3a55673a6158e87828190ee93c76b938f4da2301</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_74kc/aria2-next-static_3.1.3-1_mipsel_74kc.ipk">aria2-next-static_3.1.3-1_mipsel_74kc.ipk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">384abed65ed7d09eec2d2f1738d20c33b9383a1ca1995b4caed38ab463aecb40</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="mipsel_mips32">
+    <summary>mipsel_mips32</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="mipsel_mips32/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">6639b3500ccb89caba3b10512bd2dffcce15908e9b5ad389ab172e9fd4b1315b</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_mips32/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a6eb23432139917401e7d89c5f72f53db45ec3853ee6cff944c1914e5d8eaba0</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_mips32/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">93f852be0d88c8b7a05e7e3671b05c5fdd3ca6a1d3771de2d20dd0823dcb9d91</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_mips32/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">57033bb1f40af0cdb978c63f5dbb2f68180786efdfc95590ea61970109b6f6d0</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_mips32/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">ebe60c04bc373ab51e8c684ccc29f8f508f51ac6488e42f62993c13dd539fe69</td>
+            </tr>
+            <tr>
+                <td><a href="mipsel_mips32/aria2-next-static_3.1.3-1_mipsel_mips32.ipk">aria2-next-static_3.1.3-1_mipsel_mips32.ipk</a></td>
+                <td class="size-cell">5.0M</td>
+                <td class="sha256-cell">d9457cf9227741038c672a06b1910531273d295e242f6e360944a7f45f296461</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="riscv64_generic">
+    <summary>riscv64_generic</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="riscv64_generic/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a8e8b241377b2fa9c38d9ad1501ec50b369898ec1c6fe26ee1e845a36b49b932</td>
+            </tr>
+            <tr>
+                <td><a href="riscv64_generic/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">7de315dfa6b9ace9826a24f50989544aa437f974b7303b496179b751c363a02c</td>
+            </tr>
+            <tr>
+                <td><a href="riscv64_generic/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">8648220d5b8bffcfdc67524d0fed5e5d142b59481b46102572d9da9fb95b7815</td>
+            </tr>
+            <tr>
+                <td><a href="riscv64_generic/aria2-next">aria2-next</a></td>
+                <td class="size-cell">14M</td>
+                <td class="sha256-cell">f88eeaf08d240262fadfb6e8162e5a629713f06e1703eb50236b9d7a1ee928a5</td>
+            </tr>
+            <tr>
+                <td><a href="riscv64_generic/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">eaeb7647a31f7f264d5c1018b4bba282d5b76015cab11fc9371f61dc81c58d3a</td>
+            </tr>
+            <tr>
+                <td><a href="riscv64_generic/aria2-next-static_3.1.3-1_riscv64_generic.ipk">aria2-next-static_3.1.3-1_riscv64_generic.ipk</a></td>
+                <td class="size-cell">7.3M</td>
+                <td class="sha256-cell">04af2cfe0cadfd254e146ecb0534c1f7853aa80d0881926400fb8982aa272c21</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+<details class="arch-section" data-architecture="x86_64">
+    <summary>x86_64</summary>
+    <table>
+        <thead>
+            <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="x86_64/BUILDINFO">BUILDINFO</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">a0322084d3b67f7a8633a72e1d4ac29a97446cdbc83d7c3bb754b5f39917f290</td>
+            </tr>
+            <tr>
+                <td><a href="x86_64/Packages">Packages</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">4e0508b12a055366c710ec9ffdd08ea44b3ed791f9ba25d9942462bf1d302d4a</td>
+            </tr>
+            <tr>
+                <td><a href="x86_64/Packages.gz">Packages.gz</a></td>
+                <td class="size-cell">4.0K</td>
+                <td class="sha256-cell">41620bc6cd2f6bb793c59afcb56cdae374677408710b605b4cf3201efcbfd394</td>
+            </tr>
+            <tr>
+                <td><a href="x86_64/aria2-next">aria2-next</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">e71d6dcdc58121c175605c5a528521d05fcd6c4706632f41c8111461003765b7</td>
+            </tr>
+            <tr>
+                <td><a href="x86_64/aria2-next-static-3.1.3-r1.apk">aria2-next-static-3.1.3-r1.apk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">ce8fd6e9ff0e59bbf09df4835f08c0c382a77fbba3ff8a3b8b4f27e8b2acaf8b</td>
+            </tr>
+            <tr>
+                <td><a href="x86_64/aria2-next-static_3.1.3-1_x86_64.ipk">aria2-next-static_3.1.3-1_x86_64.ipk</a></td>
+                <td class="size-cell">5.6M</td>
+                <td class="sha256-cell">07e2e6c13b5723704f1e40487774c205cf128fc4cd435f2a69dc153238e82cda</td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+        <!-- end-arch-section-anchor -->
+      </section>
+
+      <section id="notes" class="tab-section" role="tabpanel" aria-labelledby="btn-notes" style="display: none;">
+        <section class="part">
+          <h2>Build profile</h2>
+          <p>
+            These packages are built against official OpenWrt SDK container images and link aria2-next statically with
+            expat, SQLite, OpenSSL, libssh2, zlib, curl, nghttp2, Boost, spdlog, libtorrent, GPAC, and FFmpeg.
+            Boost.Asio provides the event loop, and Boost.Beast/JSON provide RPC. The core uses the system resolver;
+            curl uses its threaded resolver and also supports optional DNS-over-HTTPS.
+          </p>
+          <p>
+            Static linking avoids shared-library dependencies. It does not cap memory use: tune concurrent downloads and
+            per-download connections for small routers. Version 3 ignores the retired <code>disk_cache</code> option.
+            The packaged <code>file_allocation=none</code> profile creates sparse files, as does <code>trunc</code>;
+            <code>prealloc</code> and <code>falloc</code> reserve disk space before downloading.
+          </p>
+        </section>
+
+        <section class="notice">
+          <h2>Compression policy</h2>
+          <p>
+            UPX compression is applied where it is known to be safe and useful. The skip list currently includes the larger and more sensitive targets such as mips64, riscv64, and loongarch64.
+          </p>
+        </section>
+
+        <section class="part">
+          <h2>Verification</h2>
+          <p>
+            The build pipeline verifies the final binary type, fails on dynamic dependencies, checks downloaded dependency hashes,
+            and runs basic executable smoke checks when the target can run on the builder.
+            Release builds compile the <code>aria2-next</code> target only; the large cross-built test executable is opt-in because it cannot run on most builders.
+          </p>
+          <p>Each published directory includes <code>BUILDINFO</code> so you can inspect dependency versions and the final static-link status.</p>
+          <p>Native x86_64 candidate verification also runs upstream unit tests and checks BitTorrent startup and shutdown over RPC.</p>
+        </section>
+
+        <section class="part">
+          <h2>Audit sources</h2>
+          <ul>
+            <li><a href="https://github.com/ysway/openwrt-aria2-next" target="_blank" rel="noreferrer">Repository source and workflows</a></li>
+            <li><a href="https://github.com/openwrt/packages/tree/master/net/aria2/files" target="_blank" rel="noreferrer">OpenWrt aria2 init/config reference</a></li>
+            <li><a href="https://github.com/ysway/openwrt-aria2-next/actions" target="_blank" rel="noreferrer">GitHub Actions build logs</a></li>
+            <li><a href="https://github.com/ysway/openwrt-aria2-next/releases" target="_blank" rel="noreferrer">Release artifacts</a></li>
+            <li><a href="https://github.com/AnInsomniacy/aria2-next" target="_blank" rel="noreferrer">Upstream aria2-next project</a></li>
+          </ul>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Open source feed for OpenWrt, published on GitHub Pages from CI artifacts.
+        Source: <a href="https://github.com/ysway/openwrt-aria2-next" target="_blank" rel="noreferrer">ysway/openwrt-aria2-next</a>.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const sectionButtons = Array.from(document.querySelectorAll("[data-section]"));
+    const versionButtons = Array.from(document.querySelectorAll(".v-btn"));
+    const themeButton = document.getElementById("toggle-theme");
+    const architectureFilter = document.getElementById("architecture-filter");
+    const architectureEmpty = document.getElementById("architecture-empty");
+
+    function showSection(sectionId) {
+      document.querySelectorAll(".tab-section").forEach((section) => {
+        section.style.display = section.id === sectionId ? "block" : "none";
+      });
+
+      sectionButtons.forEach((button) => {
+        const active = button.dataset.section === sectionId;
+        button.classList.toggle("active", active);
+        button.classList.toggle("inactive", !active);
+        button.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    function switchVersion(version) {
+      const v24 = document.getElementById("v24usage");
+      const v25 = document.getElementById("v25usage");
+      const showV24 = version === "v24";
+
+      v24.style.display = showV24 ? "block" : "none";
+      v25.style.display = showV24 ? "none" : "block";
+
+      versionButtons.forEach((button) => {
+        const active = button.dataset.version === version;
+        button.classList.toggle("active", active);
+        button.classList.toggle("inactive", !active);
+      });
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("dark", theme === "dark");
+      themeButton.textContent = theme === "dark" ? "Light" : "Dark";
+      themeButton.setAttribute("aria-label", `Use ${theme === "dark" ? "light" : "dark"} theme`);
+    }
+
+    function toggleTheme() {
+      const theme = document.body.classList.contains("dark") ? "light" : "dark";
+      try {
+        localStorage.setItem("aria2-feed-theme", theme);
+      } catch (error) {
+        // Storage can be unavailable in privacy-restricted browsers.
+      }
+      applyTheme(theme);
+    }
+
+    function filterArchitectures(query) {
+      const normalized = query.trim().toLowerCase();
+      let visibleCount = 0;
+
+      document.querySelectorAll(".arch-section").forEach((section) => {
+        const architecture = section.dataset.architecture.toLowerCase();
+        const visible = !normalized || architecture.includes(normalized);
+        section.hidden = !visible;
+        visibleCount += visible ? 1 : 0;
+      });
+
+      architectureEmpty.hidden = visibleCount !== 0;
+    }
+
+    themeButton.addEventListener("click", toggleTheme);
+    architectureFilter.addEventListener("input", () => filterArchitectures(architectureFilter.value));
+    sectionButtons.forEach((button) => {
+      button.addEventListener("click", () => showSection(button.dataset.section));
+    });
+    versionButtons.forEach((button) => {
+      button.addEventListener("click", () => switchVersion(button.dataset.version));
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      let savedTheme = "";
+      try {
+        savedTheme = localStorage.getItem("aria2-feed-theme") || "";
+      } catch (error) {
+        // Fall through to the system preference.
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      applyTheme(savedTheme || preferredTheme);
+      showSection("usage");
+      switchVersion("v24");
+    });
+  </script>
+</body>
+</html>
