@@ -1,0 +1,19 @@
+Package: aria2-next-static
+Version: 3.1.4-1
+Architecture: mips_24kc
+Maintainer: openwrt-aria2-next
+Description: aria2-next download utility (statically linked)
+ A maintained aria2-compatible download utility with ED2K, BitTorrent,
+ Metalink 4, HLS, MPEG-DASH, and HTTP/HTTPS/SFTP support. This package ships a
+ statically linked aria2-next binary built with Expat, SQLite, OpenSSL,
+ libssh2, zlib, curl, nghttp2, Boost, spdlog, libtorrent, GPAC, and
+ FFmpeg. DNS is asynchronous through the core Boost.Asio system resolver and
+ curl's threaded resolver.
+Installed-Size: 5160960
+Section: net
+Priority: optional
+Filename: aria2-next-static_3.1.4-1_mips_24kc.ipk
+Size: 5138956
+MD5Sum: f45e0cf8e3ea65afce37e3d4ca296d26
+SHA256sum: ddc3ea2a637398098c94b117a27821902e8e57a643d4e763d1fe2489fadd7e25
+

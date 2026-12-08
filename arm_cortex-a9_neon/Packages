@@ -1,0 +1,19 @@
+Package: aria2-next-static
+Version: 3.1.4-1
+Architecture: arm_cortex-a9_neon
+Maintainer: openwrt-aria2-next
+Description: aria2-next download utility (statically linked)
+ A maintained aria2-compatible download utility with ED2K, BitTorrent,
+ Metalink 4, HLS, MPEG-DASH, and HTTP/HTTPS/SFTP support. This package ships a
+ statically linked aria2-next binary built with Expat, SQLite, OpenSSL,
+ libssh2, zlib, curl, nghttp2, Boost, spdlog, libtorrent, GPAC, and
+ FFmpeg. DNS is asynchronous through the core Boost.Asio system resolver and
+ curl's threaded resolver.
+Installed-Size: 4782080
+Section: net
+Priority: optional
+Filename: aria2-next-static_3.1.4-1_arm_cortex-a9_neon.ipk
+Size: 4765243
+MD5Sum: a900a4f1e997dc551666dda307d4ad41
+SHA256sum: aaffd0dba324c33568f7b648817ad008782f5d7dc32ebcfe73265ab88ba41f98
+
